@@ -29,7 +29,7 @@ class RechercheIT {
 				"À partir de quel montant faut-il envoyer un expert sur place ?", "Seuils d'expertise",
 				"Puis-je valider seul un paiement de 8 000 euros ?", "Validation des montants",
 				"L'appartement a brûlé, où la famille peut-elle dormir ?", "Relogement d'urgence",
-				"La facture me semble falsifiée, que dois-je faire ?", "Conduite à tenir",
+				"La facture me semble falsifiée, que dois-je faire ?", "Conduite à tenir en cas de fraude",
 				"Le jeune conducteur n'était pas déclaré au contrat", "Conducteur novice",
 				"Quand l'argent sera-t-il versé après l'accord ?", "Délai de paiement",
 				"Comment calcule-t-on la perte de valeur d'un ordinateur de 4 ans ?", "Vétusté",

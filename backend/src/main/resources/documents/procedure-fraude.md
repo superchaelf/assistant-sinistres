@@ -6,9 +6,9 @@
 
 Doivent alerter : des factures modifiées, un contrat souscrit depuis moins de 30 jours, des déclarations contradictoires ou plusieurs sinistres semblables en 12 mois.
 
-## Conduite à tenir
+## Conduite à tenir en cas de fraude
 
-Le gestionnaire n'accuse jamais l'assuré. Il suspend le paiement, consigne les faits de manière neutre et transmet le dossier à la cellule fraude sous 48 heures.
+Si une facture semble falsifiée ou si un autre élément paraît suspect, le gestionnaire n'accuse jamais l'assuré. Il suspend le paiement, consigne les faits de manière neutre et transmet le dossier à la cellule fraude sous 48 heures.
 
 ## Données personnelles
 

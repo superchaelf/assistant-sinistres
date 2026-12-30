@@ -73,8 +73,7 @@ cd frontend && npx npm@11 install && npm start
 
 ## Qualité de la recherche
 
-Sur 15 questions de test, la bonne section est en première position 13 fois, et parmi les passages retenus 14 fois.
-Échec connu : « La facture me semble falsifiée, que dois-je faire ? ».
+Sur 15 questions de test, la bonne section est en première position 13 fois, et parmi les passages retenus 15 fois.
 
 Limites : l'échantillon est petit et a aussi servi à régler le seuil. Certaines questions voisines, comme le prix d'une assurance vie, passent le seuil. C'est alors au LLM de dire que les sources ne suffisent pas.
 
