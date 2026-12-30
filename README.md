@@ -8,6 +8,16 @@ Projet personnel. L'assureur (CE Assurances) et tous les documents sont fictifs.
 
 **Stack :** Java 17, Spring Boot 4.2, Spring AI 2.1, PostgreSQL + pgvector, Angular 21, Claude
 
+## Aperçu de l’application développée
+
+<p align="center">
+  <img
+    src="./screenshots/app1.png"
+    alt="Aperçu de l'application"
+    width="900"
+  />
+</p>
+
 ## Fonctionnement
 
 ```mermaid
