@@ -1,0 +1,58 @@
+<header>
+  <div>
+    <h1>Assistant Sinistres</h1>
+    <p>CE Assurances, entreprise et documents fictifs</p>
+  </div>
+  <div class="marque">
+    <img src="favicon.svg" alt="" width="32" height="32" />
+    <span><b>CE</b>lassaoui</span>
+  </div>
+</header>
+
+<main>
+  @if (!echanges().length) {
+    <section class="accueil">
+      <h2>Quelle est votre question ?</h2>
+      <p>Les réponses s'appuient sur les contrats et procédures, avec leurs sources.</p>
+      <ul>
+        @for (exemple of exemples; track exemple) {
+          <li><button type="button" (click)="envoyer(exemple)">{{ exemple }}</button></li>
+        }
+      </ul>
+    </section>
+  }
+
+  @for (echange of echanges(); track echange.id) {
+    <article>
+      <h2 class="question">{{ echange.question }}</h2>
+      <div class="reponse" [class.erreur]="echange.etat === 'erreur'" aria-live="polite" [attr.aria-busy]="echange.etat === 'en-cours'">
+        @for (morceau of morceaux(echange); track $index) {@if (morceau.numero; as numero) {<button type="button" class="citation" [attr.aria-label]="'Voir la source ' + numero" (click)="ouvrir(echange, numero)">{{ numero }}</button>} @else {<span>{{ morceau.texte }}</span>}}
+        @if (echange.etat === 'en-cours' && !echange.reponse) {
+          <span class="attente">Recherche dans les documents…</span>
+        }
+      </div>
+      @if (echange.sources.length) {
+        <section class="sources">
+          <h3>Sources consultées</h3>
+          @for (source of echange.sources; track source.numero) {
+            <details [id]="'source-' + echange.id + '-' + source.numero">
+              <summary><b>{{ source.numero }}</b> {{ source.titre }}, {{ source.section }}</summary>
+              <p>{{ source.extrait }}</p>
+            </details>
+          }
+        </section>
+      }
+    </article>
+  }
+  <div #fin></div>
+</main>
+
+<form (ngSubmit)="envoyer()">
+  <label for="question">Question</label>
+  <input id="question" name="question" [(ngModel)]="saisie" maxlength="1000" autocomplete="off" placeholder="Ex. : quel est le délai pour déclarer un vol ?" />
+  @if (enCours()) {
+    <button type="button" (click)="arreter()">Arrêter</button>
+  } @else {
+    <button type="submit">Envoyer</button>
+  }
+</form>

@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: assistant-sinistres
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/sinistres}
+    username: ${DB_USER:sinistres}
+    password: ${DB_PASSWORD:sinistres}
+    hikari:
+      maximum-pool-size: 5
+  sql:
+    init:
+      mode: always   # exécute schema.sql au démarrage (idempotent)
+  ai:
+    model:
+      chat: none     # mode démo : aucun appel à un LLM. Voir application-claude.yaml.
+    vectorstore:
+      pgvector:
+        initialize-schema: false   # le schéma est versionné dans schema.sql
+        dimensions: 384
+
+sinistres:
+  embedding:
+    # multilingual-e5-small (licence MIT), version ONNX compressée, figée sur un commit précis.
+    base-url: https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78
+    cache: ${user.home}/.cache/assistant-sinistres
+  recherche:
+    nombre-passages: 5
+    score-minimum: 0.83   # réglé avec les questions de RechercheIT
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

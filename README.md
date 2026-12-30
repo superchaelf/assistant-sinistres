@@ -1,0 +1,90 @@
+![CElassaoui](frontend/public/logo.svg)
+
+# Assistant Sinistres
+
+Assistant qui répond aux questions d'un gestionnaire de sinistres à partir des contrats et procédures, **en citant ses sources**.
+
+Projet personnel. L'assureur (CE Assurances) et tous les documents sont fictifs.
+
+**Stack :** Java 17, Spring Boot 4.2, Spring AI 2.1, PostgreSQL + pgvector, Angular 21, Claude
+
+## Fonctionnement
+
+```mermaid
+flowchart LR
+  A[Angular] -- question --> B[Spring Boot]
+  B -- 1. vecteur de la question --> C[Modèle E5 local]
+  B -- 2. passages proches --> D[(PostgreSQL + pgvector)]
+  B -- 3. question + passages --> E[Claude]
+  E -- 4. réponse avec citations, en continu --> A
+```
+
+Si aucun passage n'est assez proche de la question, le LLM n'est pas appelé et l'assistant indique qu'il n'a rien trouvé.
+
+## Lancer le projet
+
+Prérequis : Java 17+ et Node 22.12+. Le premier démarrage télécharge le modèle d'embedding (environ 135 Mo).
+
+**1. Base de données**, au choix :
+
+```bash
+docker compose up -d
+```
+
+```bash
+cd db-local && npm install && npm start
+```
+
+La seconde option fonctionne sans Docker, pour le développement uniquement.
+
+**2. Backend**, en mode démo (sans clé API) :
+
+```bash
+cd backend && SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
+```
+
+Avec Docker, retirer `SPRING_PROFILES_ACTIVE=local`. Pour des réponses rédigées par Claude, définir `ANTHROPIC_API_KEY` puis utiliser le profil `claude` (ou `local,claude`). `CLAUDE_MODEL` permet de changer de modèle.
+
+**3. Frontend**, puis ouvrir http://localhost:4200 :
+
+```bash
+cd frontend && npx npm@11 install && npm start
+```
+
+## Choix techniques
+
+| Choix | Raison |
+|---|---|
+| Un passage par section | Chaque règle reste entière et peut être citée précisément |
+| Embeddings calculés localement | Gratuit, et les documents ne sont pas envoyés à un tiers pour l'indexation. Avec le profil `claude`, les passages utiles sont envoyés à l'API pour rédiger la réponse |
+| Identifiant calculé depuis le contenu | Au redémarrage, seuls les passages modifiés sont réindexés |
+| Score minimum de 0,83 | Réglé sur des questions de test, pour écarter le hors-sujet |
+| Réponse en continu (SSE) | Le texte s'affiche dès les premiers mots |
+
+## Qualité de la recherche
+
+Sur 15 questions de test, la bonne section est en première position 13 fois, et parmi les passages retenus 14 fois.
+Échec connu : « La facture me semble falsifiée, que dois-je faire ? ».
+
+Limites : l'échantillon est petit et a aussi servi à régler le seuil. Certaines questions voisines, comme le prix d'une assurance vie, passent le seuil. C'est alors au LLM de dire que les sources ne suffisent pas.
+
+## Tests
+
+```bash
+cd backend && ./mvnw test
+```
+
+```bash
+cd backend && SPRING_PROFILES_ACTIVE=local SINISTRES_IT=true ./mvnw test -Dtest=RechercheIT
+```
+
+```bash
+cd frontend && npx ng test --watch=false
+```
+
+## Suite prévue
+
+- [ ] Serveur MCP en Java : `rechercherContrat`, `consulterSinistre`, `creerTache`
+- [ ] Validation humaine avant toute action qui modifie des données
+- [ ] Agent Python (LangGraph), évaluation des réponses et traces
+- [ ] Déploiement cloud

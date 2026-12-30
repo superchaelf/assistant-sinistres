@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 64" role="img" aria-label="CElassaoui">
+  <rect width="64" height="64" rx="14" fill="#0b6e69"/>
+  <g fill="none" stroke-width="8" stroke-linecap="round">
+    <path d="M46 19.5A17.5 17.5 0 1 0 46 44.5" stroke="#fff"/>
+    <path d="M29 32H46" stroke="#8ff0d8"/>
+  </g>
+  <text x="78" y="44" font-family="'Avenir Next','Segoe UI',Helvetica,Arial,sans-serif" font-size="36" fill="#0b6e69"><tspan font-weight="700">CE</tspan><tspan font-weight="500">lassaoui</tspan></text>
+</svg>

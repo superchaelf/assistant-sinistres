@@ -1,0 +1,17 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: sinistres
+      POSTGRES_USER: sinistres
+      POSTGRES_PASSWORD: sinistres   # développement local uniquement
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sinistres"]
+      interval: 5s
+      retries: 10
+volumes:
+  donnees:
