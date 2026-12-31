@@ -131,10 +131,3 @@ cd backend && SPRING_PROFILES_ACTIVE=local SINISTRES_IT=true ./mvnw test -Dtest=
 cd frontend && npx ng test --watch=false
 ```
 
-## Suite prévue
-
-- [x] Serveur MCP en Java : `rechercherContrat`, `consulterSinistre`, `creerTache`
-- [x] Validation humaine avant toute action qui modifie des données
-- [ ] Connexion des utilisateurs et auteur de chaque décision
-- [ ] Agent Python (LangGraph), évaluation des réponses et traces
-- [ ] Déploiement cloud
