@@ -29,7 +29,37 @@ flowchart LR
   E -- 4. réponse avec citations, en continu --> A
 ```
 
-Si aucun passage n'est assez proche de la question, le LLM n'est pas appelé et l'assistant indique qu'il n'a rien trouvé.
+Si aucun passage n'est assez proche de la question, l'assistant peut encore consulter un dossier avec ses outils. Sinon, il a pour consigne de dire qu'il n'a pas l'information.
+
+## Outils MCP et validation humaine
+
+`mcp-server` est une application séparée qui expose trois outils par le protocole MCP :
+
+| Outil | Effet | Donné au modèle |
+|---|---|---|
+| `rechercherContrat` | Lecture | Oui |
+| `consulterSinistre` | Lecture | Oui |
+| `creerTache` | Modifie les données | **Non** |
+
+```mermaid
+sequenceDiagram
+  actor G as Gestionnaire
+  participant B as Backend
+  participant C as Claude
+  participant M as Serveur MCP
+  G->>B: « Ajoute une relance pour SIN-2001 »
+  B->>C: question + outils autorisés
+  C->>B: proposerTache(...)
+  B->>B: proposition enregistrée, EN_ATTENTE
+  G->>B: clic sur « Créer la tâche »
+  B->>M: creerTache(...)
+```
+
+- Le modèle ne reçoit jamais `creerTache`. La règle est dans le code (liste blanche), pas seulement dans le prompt.
+- Une proposition ne peut être décidée qu'une fois, même si deux personnes cliquent en même temps.
+- Si le serveur MCP tombe pendant une approbation, on peut réessayer sans créer de doublon (clé d'idempotence).
+
+Limites : pas encore de connexion des utilisateurs, donc on ne sait pas *qui* a approuvé. Le serveur MCP n'a pas d'authentification et n'écoute que sur `127.0.0.1` : tout programme de la machine peut l'appeler directement.
 
 ## Lancer le projet
 
@@ -47,15 +77,21 @@ cd db-local && npm install && npm start
 
 La seconde option fonctionne sans Docker, pour le développement uniquement.
 
-**2. Backend**, en mode démo (sans clé API) :
+**2. Serveur MCP** :
+
+```bash
+cd mcp-server && SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
+```
+
+**3. Backend**, en mode démo (sans clé API) :
 
 ```bash
 cd backend && SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
 ```
 
-Avec Docker, retirer `SPRING_PROFILES_ACTIVE=local`. Pour des réponses rédigées par Claude, définir `ANTHROPIC_API_KEY` puis utiliser le profil `claude` (ou `local,claude`). `CLAUDE_MODEL` permet de changer de modèle.
+Avec Docker, retirer `SPRING_PROFILES_ACTIVE=local` des deux commandes. Pour des réponses rédigées par Claude, définir `ANTHROPIC_API_KEY` puis utiliser le profil `claude` (ou `local,claude`). `CLAUDE_MODEL` permet de changer de modèle.
 
-**3. Frontend**, puis ouvrir http://localhost:4200 :
+**4. Frontend**, puis ouvrir http://localhost:4200 :
 
 ```bash
 cd frontend && npx npm@11 install && npm start
@@ -84,6 +120,10 @@ cd backend && ./mvnw test
 ```
 
 ```bash
+cd mcp-server && ./mvnw test
+```
+
+```bash
 cd backend && SPRING_PROFILES_ACTIVE=local SINISTRES_IT=true ./mvnw test -Dtest=RechercheIT
 ```
 
@@ -93,7 +133,8 @@ cd frontend && npx ng test --watch=false
 
 ## Suite prévue
 
-- [ ] Serveur MCP en Java : `rechercherContrat`, `consulterSinistre`, `creerTache`
-- [ ] Validation humaine avant toute action qui modifie des données
+- [x] Serveur MCP en Java : `rechercherContrat`, `consulterSinistre`, `creerTache`
+- [x] Validation humaine avant toute action qui modifie des données
+- [ ] Connexion des utilisateurs et auteur de chaque décision
 - [ ] Agent Python (LangGraph), évaluation des réponses et traces
 - [ ] Déploiement cloud

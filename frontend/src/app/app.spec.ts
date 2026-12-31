@@ -20,6 +20,16 @@ async function afficher(evenements: Evenement[]): Promise<HTMLElement> {
   return page;
 }
 
+function repondre(statut: number, corps: unknown) {
+  return Promise.resolve(new Response(JSON.stringify(corps), { status: statut }));
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(() => repondre(200, [])));
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe('App', () => {
   it('affiche la réponse et transforme [1] en citation', async () => {
     const page = await afficher([

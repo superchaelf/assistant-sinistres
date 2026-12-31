@@ -1,6 +1,8 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AssistantService, Source } from './assistant.service';
+import { PropositionsService } from './propositions.service';
+import { Validations } from './validations';
 
 interface Echange {
   id: number;
@@ -12,23 +14,36 @@ interface Echange {
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule],
+  imports: [FormsModule, Validations],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
   private readonly assistant = inject(AssistantService);
   private readonly fin = viewChild<ElementRef<HTMLElement>>('fin');
+  protected readonly propositions = inject(PropositionsService);
+  protected readonly vue = signal<'assistant' | 'validations'>('assistant');
   private annulation?: AbortController;
 
   protected readonly exemples = [
     'Les clés étaient sur le contact et la voiture a été volée. Est-ce couvert ?',
     "Quelle est la franchise pour une fuite d'eau ?",
     'Puis-je valider seul un paiement de 8 000 € ?',
+    'Où en est le sinistre SIN-2001 ?',
+    'Ajoute une relance pour SIN-2001 : les factures manquent.',
   ];
   protected readonly echanges = signal<Echange[]>([]);
   protected readonly enCours = signal(false);
   protected saisie = '';
+
+  constructor() {
+    this.compterPropositions();
+  }
+
+  /** Met à jour le nombre affiché dans l'onglet. Une erreur ici ne doit pas gêner le chat. */
+  private compterPropositions(): void {
+    this.propositions.charger().catch(() => undefined);
+  }
 
   protected async envoyer(question = this.saisie): Promise<void> {
     question = question.trim();
@@ -72,6 +87,7 @@ export class App {
       }));
     } finally {
       this.enCours.set(false);
+      this.compterPropositions();
     }
   }
 

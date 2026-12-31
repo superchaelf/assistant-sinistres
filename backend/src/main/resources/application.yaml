@@ -13,6 +13,16 @@ spring:
   ai:
     model:
       chat: none     # mode démo : aucun appel à un LLM. Voir application-claude.yaml.
+    mcp:
+      client:
+        initialized: false       # connexion au premier appel : le backend démarre même sans serveur MCP
+        request-timeout: 10s
+        toolcallback:
+          enabled: false         # les outils donnés au modèle sont choisis dans ClientGestion
+        streamable-http:
+          connections:
+            gestion:
+              url: ${MCP_URL:http://127.0.0.1:8090}
     vectorstore:
       pgvector:
         initialize-schema: false   # le schéma est versionné dans schema.sql

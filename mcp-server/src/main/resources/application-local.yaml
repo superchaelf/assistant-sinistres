@@ -1,0 +1,8 @@
+# Pour la base db-local (sans Docker) : SPRING_PROFILES_ACTIVE=local
+# Toutes les connexions y partagent une seule session PostgreSQL : on désactive donc les
+# requêtes préparées nommées, dont les noms entreraient en conflit, et on limite le pool.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/sinistres?prepareThreshold=0
+    hikari:
+      maximum-pool-size: 1
