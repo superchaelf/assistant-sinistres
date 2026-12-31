@@ -1,0 +1,23 @@
+server:
+  port: 8090
+  address: 127.0.0.1   # pas d'authentification : accessible depuis cette machine uniquement
+
+spring:
+  application:
+    name: gestion-mcp-server
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/sinistres}
+    username: ${DB_USER:sinistres}
+    password: ${DB_PASSWORD:sinistres}
+    hikari:
+      maximum-pool-size: 5
+  sql:
+    init:
+      mode: always   # schema.sql puis data.sql (idempotents)
+  ai:
+    mcp:
+      server:
+        name: gestion-sinistres
+        version: 1.0.0
+        protocol: streamable   # HTTP, un seul point d'accès : /mcp
+        instructions: Contrats, sinistres et tâches de CE Assurances (données fictives).

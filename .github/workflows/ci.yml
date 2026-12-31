@@ -32,6 +32,15 @@ jobs:
         env:
           SINISTRES_IT: "true"
 
+  mcp-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: maven }
+      - run: ./mvnw -B test
+        working-directory: mcp-server
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

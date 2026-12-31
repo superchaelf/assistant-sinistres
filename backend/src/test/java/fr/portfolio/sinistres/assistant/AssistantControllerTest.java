@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,14 +44,6 @@ class AssistantControllerTest {
 
 		assertThat(poser("franchise ?")).containsSubsequence("event:sources", "Contrat vol", "event:texte", "300 ",
 				"event:texte", "euros [1]", "event:fin");
-	}
-
-	@Test
-	void nAppellePasLeRedacteurSansSource() throws Exception {
-		given(recherche.chercher(anyString())).willReturn(List.of());
-
-		assertThat(poser("recette ?")).contains(AssistantController.SANS_SOURCE);
-		verifyNoInteractions(redacteur);
 	}
 
 	@Test

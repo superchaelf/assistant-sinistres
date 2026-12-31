@@ -22,8 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/questions")
 class AssistantController {
 
-	static final String SANS_SOURCE = "Je n'ai trouvé aucun document qui permette de répondre à cette question.";
-
 	private static final Logger log = LoggerFactory.getLogger(AssistantController.class);
 
 	private final RechercheDocumentaire recherche;
@@ -39,9 +37,7 @@ class AssistantController {
 	@PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
 	Flux<ServerSentEvent<Object>> poser(@Valid @RequestBody Question question) {
 		List<Source> sources = recherche.chercher(question.texte());
-		// Pas de source : on n'appelle pas le LLM, il ne pourrait qu'inventer.
-		Flux<String> reponse = sources.isEmpty() ? Flux.just(SANS_SOURCE)
-				: redacteur.rediger(question.texte(), sources);
+		Flux<String> reponse = redacteur.rediger(question.texte(), sources);
 
 		return Flux.concat(Flux.just(evenement("sources", sources)),
 				reponse.map(texte -> evenement("texte", new Morceau(texte))), Flux.just(evenement("fin", new Morceau(""))))

@@ -1,0 +1,45 @@
+<h2>Actions à valider</h2>
+<p class="aide">L'assistant propose, vous décidez. Aucune tâche n'est créée sans votre accord.</p>
+
+<p class="erreur" role="alert">{{ erreur() }}</p>
+
+@for (p of propositions.aTraiter(); track p.id) {
+  <article>
+    <h3>{{ p.titre }}</h3>
+    <dl>
+      <dt>Sinistre</dt>
+      <dd>{{ p.numeroSinistre }}</dd>
+      <dt>Échéance</dt>
+      <dd>{{ p.echeance | date: 'dd/MM/yyyy' }}</dd>
+      <dt>Motif</dt>
+      <dd>{{ p.motif }}</dd>
+      <dt>Demande d'origine</dt>
+      <dd>{{ p.question }}</dd>
+    </dl>
+    @if (p.statut === 'EN_COURS') {
+      <p class="aide">Création non confirmée. Vous pouvez réessayer sans risque de doublon.</p>
+    }
+    <div class="actions">
+      <button type="button" [disabled]="enCours()" (click)="decider(p, 'approuver')">
+        {{ p.statut === 'EN_COURS' ? 'Réessayer' : 'Créer la tâche' }}
+      </button>
+      @if (p.statut === 'EN_ATTENTE') {
+        <button type="button" class="secondaire" [disabled]="enCours()" (click)="decider(p, 'refuser')">Refuser</button>
+      }
+    </div>
+  </article>
+} @empty {
+  <p>Rien à valider. Demandez par exemple à l'assistant : « Ajoute une relance pour SIN-2001 ».</p>
+}
+
+@if (propositions.decidees().length) {
+  <h3 class="historique">Décisions prises</h3>
+  <ul>
+    @for (p of propositions.decidees(); track p.id) {
+      <li>
+        <b>{{ p.statut === 'APPROUVEE' ? 'Tâche créée' : 'Refusée' }}</b>
+        {{ p.titre }}, {{ p.numeroSinistre }}, le {{ p.decideeLe | date: 'dd/MM/yyyy à HH:mm' }}
+      </li>
+    }
+  </ul>
+}

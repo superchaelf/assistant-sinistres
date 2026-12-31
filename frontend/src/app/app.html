@@ -9,7 +9,14 @@
   </div>
 </header>
 
-<main>
+<nav aria-label="Vues">
+  <button type="button" [attr.aria-current]="vue() === 'assistant' ? 'page' : null" (click)="vue.set('assistant')">Assistant</button>
+  <button type="button" [attr.aria-current]="vue() === 'validations' ? 'page' : null" (click)="vue.set('validations')">
+    À valider@if (propositions.aTraiter().length; as nombre) { ({{ nombre }})}
+  </button>
+</nav>
+
+<main [hidden]="vue() !== 'assistant'">
   @if (!echanges().length) {
     <section class="accueil">
       <h2>Quelle est votre question ?</h2>
@@ -47,7 +54,7 @@
   <div #fin></div>
 </main>
 
-<form (ngSubmit)="envoyer()">
+<form [hidden]="vue() !== 'assistant'" (ngSubmit)="envoyer()">
   <label for="question">Question</label>
   <input id="question" name="question" [(ngModel)]="saisie" maxlength="1000" autocomplete="off" placeholder="Ex. : quel est le délai pour déclarer un vol ?" />
   @if (enCours()) {
@@ -56,3 +63,9 @@
     <button type="submit">Envoyer</button>
   }
 </form>
+
+@if (vue() === 'validations') {
+  <main>
+    <app-validations />
+  </main>
+}
