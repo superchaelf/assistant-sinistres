@@ -12,7 +12,7 @@ Projet personnel. L'assureur (CE Assurances) et tous les documents sont fictifs.
 
 <p align="center">
   <img
-    src="./screenshots/app1.png"
+    src="./screenshots/app2.png"
     alt="Aperçu de l'application"
     width="900"
   />
