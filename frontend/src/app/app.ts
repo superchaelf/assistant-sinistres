@@ -1,5 +1,6 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Analyse } from './analyse';
 import { AssistantService, Source } from './assistant.service';
 import { PropositionsService } from './propositions.service';
 import { Validations } from './validations';
@@ -14,7 +15,7 @@ interface Echange {
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, Validations],
+  imports: [FormsModule, Analyse, Validations],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -22,7 +23,7 @@ export class App {
   private readonly assistant = inject(AssistantService);
   private readonly fin = viewChild<ElementRef<HTMLElement>>('fin');
   protected readonly propositions = inject(PropositionsService);
-  protected readonly vue = signal<'assistant' | 'validations'>('assistant');
+  protected readonly vue = signal<'assistant' | 'analyse' | 'validations'>('assistant');
   private annulation?: AbortController;
 
   protected readonly exemples = [

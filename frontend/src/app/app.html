@@ -11,6 +11,7 @@
 
 <nav aria-label="Vues">
   <button type="button" [attr.aria-current]="vue() === 'assistant' ? 'page' : null" (click)="vue.set('assistant')">Assistant</button>
+  <button type="button" [attr.aria-current]="vue() === 'analyse' ? 'page' : null" (click)="vue.set('analyse')">Analyser</button>
   <button type="button" [attr.aria-current]="vue() === 'validations' ? 'page' : null" (click)="vue.set('validations')">
     À valider@if (propositions.aTraiter().length; as nombre) { ({{ nombre }})}
   </button>
@@ -63,6 +64,10 @@
     <button type="submit">Envoyer</button>
   }
 </form>
+
+<main [hidden]="vue() !== 'analyse'">
+  <app-analyse />
+</main>
 
 @if (vue() === 'validations') {
   <main>

@@ -1,0 +1,34 @@
+<h2>Analyser un dossier</h2>
+<p class="aide">L'agent lit le sinistre, cherche les règles qui s'appliquent et propose la suite.</p>
+
+<form (ngSubmit)="analyser()">
+  <label for="numero">Numéro du sinistre</label>
+  <input id="numero" name="numero" [(ngModel)]="saisie" maxlength="14" autocomplete="off" placeholder="SIN-2001" />
+  <button type="submit" [disabled]="enCours()">Analyser</button>
+</form>
+<p class="exemples">
+  Essayer :
+  @for (exemple of exemples; track exemple) {
+    <button type="button" [disabled]="enCours()" (click)="analyser(exemple)">{{ exemple }}</button>
+  }
+</p>
+
+<p class="erreur" role="alert">{{ erreur() }}</p>
+
+<div aria-live="polite" [attr.aria-busy]="enCours()">
+  @if (etapes().length) {
+    <h3>Étapes de l'agent</h3>
+    <ol>
+      @for (etape of etapes(); track $index) {
+        <li>{{ etape }}</li>
+      }
+    </ol>
+  }
+  @if (enCours()) {
+    <p class="aide">Analyse en cours…</p>
+  }
+  @if (texte()) {
+    <h3>Analyse</h3>
+    <p class="analyse">{{ texte() }}</p>
+  }
+</div>

@@ -6,7 +6,7 @@ Assistant qui répond aux questions d'un gestionnaire de sinistres à partir des
 
 Projet personnel. L'assureur (CE Assurances) et tous les documents sont fictifs.
 
-**Stack :** Java 17, Spring Boot 4.2, Spring AI 2.1, PostgreSQL + pgvector, Angular 21, Claude
+**Stack :** Java 17, Spring Boot 4.2, Spring AI 2.1, Python, LangChain, PostgreSQL + pgvector, Angular 21, Claude
 
 ## Aperçu de l’application développée
 
@@ -61,9 +61,30 @@ sequenceDiagram
 
 Limites : pas encore de connexion des utilisateurs, donc on ne sait pas *qui* a approuvé. Le serveur MCP n'a pas d'authentification et n'écoute que sur `127.0.0.1` : tout programme de la machine peut l'appeler directement.
 
+## Agent d'analyse (Python, LangChain)
+
+`agent-python` analyse un dossier complet. À partir d'un numéro de sinistre, le modèle choisit lui-même quels outils appeler, puis rédige une analyse et propose la suite.
+
+```mermaid
+flowchart LR
+  A[Angular] -- SIN-2001 --> P[Agent LangChain]
+  P <-- réflexion --> E[Claude]
+  P -- lecture du dossier, MCP --> M[Serveur MCP Java]
+  P -- recherche des règles --> B[Spring Boot]
+  P -- proposition de tâche --> B
+  B -- à valider --> A
+```
+
+- Le serveur MCP Java sert deux clients écrits dans deux langages, sans code spécifique.
+- L'agent ne reçoit pas `creerTache` et ne peut proposer de tâche que sur le dossier analysé.
+- Il est arrêté après 10 appels au modèle, pour ne pas tourner en rond.
+- Sans clé API, un scénario fixe remplace le modèle. Les outils et les données restent réels.
+
+Limite : la qualité des analyses rédigées par Claude n'est pas encore mesurée.
+
 ## Lancer le projet
 
-Prérequis : Java 17+ et Node 22.12+. Le premier démarrage télécharge le modèle d'embedding (environ 135 Mo).
+Prérequis : Java 17+, Node 22.12+ et Python 3.11+. Le premier démarrage télécharge le modèle d'embedding (environ 135 Mo).
 
 **1. Base de données**, au choix :
 
@@ -91,7 +112,17 @@ cd backend && SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
 
 Avec Docker, retirer `SPRING_PROFILES_ACTIVE=local` des deux commandes. Pour des réponses rédigées par Claude, définir `ANTHROPIC_API_KEY` puis utiliser le profil `claude` (ou `local,claude`). `CLAUDE_MODEL` permet de changer de modèle.
 
-**4. Frontend**, puis ouvrir http://localhost:4200 :
+**4. Agent Python**, avec `ANTHROPIC_API_KEY` pour utiliser Claude :
+
+```bash
+cd agent-python && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+```
+
+```bash
+cd agent-python && .venv/bin/python -m uvicorn agent.api:app --port 8000
+```
+
+**5. Frontend**, puis ouvrir http://localhost:4200 :
 
 ```bash
 cd frontend && npx npm@11 install && npm start
@@ -121,6 +152,10 @@ cd backend && ./mvnw test
 
 ```bash
 cd mcp-server && ./mvnw test
+```
+
+```bash
+cd agent-python && .venv/bin/python -m pytest
 ```
 
 ```bash
