@@ -1,5 +1,6 @@
 package fr.portfolio.sinistres.validation;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import fr.portfolio.sinistres.gestion.ClientGestion.GestionIndisponibleException;
@@ -14,6 +15,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -36,6 +39,23 @@ class PropositionControllerTest {
 
 		mvc.perform(post(APPROUVER).contentType(MediaType.APPLICATION_JSON)).andExpect(status().isConflict());
 		mvc.perform(post(APPROUVER).contentType(MediaType.APPLICATION_JSON)).andExpect(status().isBadGateway());
+	}
+
+	@Test
+	void enregistreUneDemandeSansLApprouver() throws Exception {
+		mvc.perform(post("/api/propositions").contentType(MediaType.APPLICATION_JSON).content("""
+				{"numeroSinistre":"SIN-2001","titre":"Relancer","echeance":"2027-01-15","motif":"Pièces","question":"Analyse"}"""))
+			.andExpect(status().isCreated());
+
+		verify(service).proposer("SIN-2001", "Relancer", LocalDate.of(2027, 1, 15), "Pièces", "Analyse");
+		verify(service, never()).approuver(any());
+	}
+
+	@Test
+	void refuseUneDemandeIncomplete() throws Exception {
+		mvc.perform(post("/api/propositions").contentType(MediaType.APPLICATION_JSON).content("{\"titre\":\"Relancer\"}"))
+			.andExpect(status().isBadRequest());
+		verifyNoInteractions(service);
 	}
 
 	@Test

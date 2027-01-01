@@ -10,7 +10,7 @@ export interface Source {
 
 export type Evenement =
   | { type: 'sources'; donnees: Source[] }
-  | { type: 'texte' | 'fin' | 'erreur'; donnees: { texte: string } };
+  | { type: 'etape' | 'texte' | 'fin' | 'erreur'; donnees: { texte: string } };
 
 /** Lit un flux SSE. Un événement peut arriver coupé en deux : on garde le reste pour la suite. */
 export async function* lireEvenements(flux: ReadableStream<Uint8Array>): AsyncGenerator<Evenement> {

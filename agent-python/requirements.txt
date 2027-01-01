@@ -1,0 +1,8 @@
+# Paquets déjà compilés uniquement : sur Mac Intel, pip choisit alors une version compatible de cryptography.
+--only-binary :all:
+langchain==1.7.1
+langchain-anthropic==1.9.3
+langchain-mcp-adapters==0.3.2
+fastapi==0.170.8
+httpx==0.29.0
+uvicorn==0.58.0
